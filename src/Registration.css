@@ -1,0 +1,272 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.registration-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #45515e;
+  padding-bottom: 110px;
+}
+
+/* BLUE HEADER */
+
+.registration-header {
+  background: linear-gradient(120deg, #05236a, #00095e);
+  color: white;
+  padding: 35px 5% 30px;
+}
+
+.registration-header p {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0 0 10px;
+}
+
+.registration-header h1 {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  margin: 0 0 10px;
+}
+
+.registration-header span {
+  font-size: 17px;
+  color: #e1eaff;
+}
+
+/* FORM */
+
+.registration-form {
+  width: 100%;
+  max-width: 750px;
+  margin: auto;
+  padding: 30px 5%;
+}
+
+.form-section {
+  margin-bottom: 42px;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 35px 0 55px;
+  text-align: center;
+}
+
+.section-heading::before,
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e8ed;
+}
+
+.section-heading span {
+  border: 2px solid #dfe3eb;
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: #00095e;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* INPUT FIELDS */
+
+.form-field {
+  margin-bottom: 28px;
+}
+
+.form-field label {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #323232;
+  margin-bottom: 15px;
+  text-align: start;
+}
+
+.form-field label b {
+  color: #d94444;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  min-height: 50px;
+  border: 2px solid #e2e6e9;
+  border-radius: 17px;
+  padding: 8px 18px;
+  background: #fff;
+  color: #000000;
+  font-size: 17px;
+  outline: none;
+  transition: border 0.2s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: #00095e;
+}
+
+/* FILE INPUT */
+
+.form-field input[type="file"] {
+  background: #fafbfc;
+  border: 2px dashed #d9dee7;
+  padding: 14px;
+  font-size: 15px;
+}
+
+.form-field input[type="file"]::file-selector-button {
+  background: #00095e;
+  color: white;
+  border: none;
+  padding: 12px 17px;
+  border-radius: 12px;
+  font-weight: 700;
+  margin-right: 12px;
+}
+
+.photo-preview {
+  display: block;
+  width: 110px;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 15px;
+}
+
+/* BOTTOM BUTTONS */
+
+.registration-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  gap: 15px;
+  padding: 14px 5%;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  z-index: 100;
+  box-shadow: 0 -5px 18px rgba(0, 0, 0, 0.04);
+}
+
+.back-button,
+.pay-button {
+  flex: 1;
+  min-height: 62px;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.back-button {
+  background: #fafbfc;
+  border: 2px solid #e2e6e9;
+  color: #303030;
+}
+
+.pay-button {
+  background: #00095e;
+  border: none;
+  color: white;
+  box-shadow: 0 5px 15px rgba(33, 70, 158, 0.2);
+}
+
+.payment-box {
+  background: #f5f8ff;
+  border: 1px solid #dce5fa;
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.payment-box h2 {
+  color: #03005a;
+  font-size: 32px;
+  margin: 8px 0;
+}
+
+.upi-id {
+  font-weight: 700;
+  color: #03005a;
+  overflow-wrap: anywhere;
+}
+
+.upi-qr-section {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.upi-qr {
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+  padding: 10px;
+  background: white;
+  border: 1px solid #e1e5ec;
+  border-radius: 12px;
+}
+
+.upi-qr-section p {
+  font-size: 14px;
+  color: #45515e;
+  font-weight: 600;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .registration-header {
+    padding: 32px 5% 28px;
+  }
+
+  .registration-header h1 {
+    font-size: 29px;
+  }
+
+  .registration-form {
+    padding: 28px 5%;
+  }
+
+  .section-heading span {
+    font-size: 14px;
+    padding: 9px 10px;
+  }
+
+  .form-field label {
+    font-size: 15px;
+  }
+
+  .form-field input,
+  .form-field select {
+    min-height: 64px;
+    font-size: 16px;
+  }
+
+  .registration-actions {
+    gap: 10px;
+    padding: 12px 5%;
+  }
+
+  .back-button,
+  .pay-button {
+    min-height: 58px;
+    font-size: 15px;
+  }
+}

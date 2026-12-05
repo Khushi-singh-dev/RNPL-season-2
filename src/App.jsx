@@ -1,103 +1,93 @@
 import { ClockFading, Calendar, Hammer, CreditCard } from "lucide-react";
-
+import Registration from "./Registration";
+import { useState } from "react";
 import "./App.css";
 
-const registrationLink = "https://YOUR-REGISTRATION-LINK";
-
 function App() {
+  const [showRegistration, setShowRegistration] = useState(false);
   return (
-    <main className="website">
+    <>
+      {showRegistration ? (
+        <Registration onBack={() => setShowRegistration(false)} />
+      ) : (
+        <main className="website">
+          {/* Client Tournament Poster */}
+          <section className="poster-section">
+            <img
+              src="/images/tournament-poster.jpg"
+              alt="Rehmat Nagar Premier League Season 2"
+              className="tournament-poster"
+            />
+          </section>
 
-      {/* Client Tournament Poster */}
-      <section className="poster-section">
-        <img
-          src="/images/tournament-poster.jpg"
-          alt="Rehmat Nagar Premier League Season 2"
-          className="tournament-poster"
-        />
-      </section>
+          {/* Registration Information */}
+          <section className="registration-section">
+            <h1>REHMAT NAGAR PREMIER LEAGUE</h1>
 
-      {/* Registration Information */}
-      <section className="registration-section">
+            <div className="info-list">
+              <div className="info-card">
+                <span className="field-title">
+                  <div className="icon-space">
+                    <Calendar className="icon" />
+                  </div>
+                  TOURNAMENT
+                </span>
 
-        <h1>RHEMAT NAGAR PREMIER LEAGUE</h1>
-
-        <div className="info-list">
-          <div className="info-card">
-            <span className="field-title">
-              <div className="icon-space">
-                <Calendar className="icon" />
+                <span className="coming-soon">COMING SOON</span>
               </div>
-              TOURNAMENT
-            </span>
 
-            <span className="coming-soon">
-              COMING SOON
-            </span>
-          </div>
+              {/* Last Date */}
+              <div className="info-card">
+                <span className="field-title">
+                  <div className="icon-space">
+                    <ClockFading className="icon" />
+                  </div>
+                  LAST DATE
+                </span>
 
-          {/* Last Date */}
-          <div className="info-card">
-            <span className="field-title">
-              <div className="icon-space">
-                <ClockFading className="icon" />
+                <span className="date-badge">15-December-2026</span>
               </div>
-              LAST DATE
-            </span>
 
-            <span className="date-badge">
-              15-December-2026
-            </span>
-          </div>
+              {/* Auction Date */}
+              <div className="info-card">
+                <span className="field-title">
+                  <div className="icon-space">
+                    <Hammer className="icon" />
+                  </div>
+                  AUCTION DATE
+                </span>
 
-          {/* Auction Date */}
-          <div className="info-card">
-            <span className="field-title">
-              <div className="icon-space">
-                <Hammer className="icon" />
+                <span className="pending-badge">To Be Confirmed</span>
               </div>
-              AUCTION DATE
-            </span>
 
-            <span className="pending-badge">
-              To Be Confirmed
-            </span>
-          </div>
+              {/* Form Fee */}
+              <div className="info-card">
+                <span className="field-title">
+                  <div className="icon-space">
+                    <CreditCard className="icon" />
+                  </div>
+                  FORM FEE
+                </span>
 
-          {/* Form Fee */}
-          <div className="info-card">
-            <span className="field-title">
-              <div className="icon-space">
-                <CreditCard className="icon" />
+                <span className="fee-badge">300 ₹</span>
               </div>
-              FORM FEE
-            </span>
+            </div>
 
-            <span className="fee-badge">
-              300 ₹
-            </span>
-          </div>
+            {/* Register Button */}
+            <button
+              className="register-button"
+              onClick={() => setShowRegistration(true)}
+            >
+              REGISTER NOW →
+            </button>
 
-        </div>
-
-        {/* Register Button */}
-        <a
-          href={registrationLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="register-button"
-        >
-          REGISTER NOW
-          <span>→</span>
-        </a>
-
-        <p className="footer-text">
-          Rhemat Nagar Premier League · Season 2
-        </p>
-
-      </section>
-
-    </main>
+            <p className="footer-text">
+              Rehmat Nagar Premier League · Season 2
+            </p>
+          </section>
+        </main>
+      )}
+    </>
   );
 }
 
