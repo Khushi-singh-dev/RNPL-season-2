@@ -1,0 +1,232 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #172033;
+}
+
+.website {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+/* Poster */
+
+.poster-section {
+  width: 100%;
+  line-height: 0;
+}
+
+.tournament-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Registration Section */
+
+.registration-section {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px 22px;
+}
+
+.registration-section h1 {
+  font-size: 25px;
+  text-align: center;
+  letter-spacing: 0.1px;
+  margin-bottom: 28px;
+  color: #172033;
+}
+
+/* Information Cards */
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.icon{
+  font-size: 18px;
+  margin-right: 10px;
+}
+
+.info-card {
+  width: 100%;
+  min-height: 75px;
+  padding: 15px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  background: #f4faffdc;
+  border: 1px solid #D1D5DB;
+  border-radius: 9px;
+}
+
+.field-title {
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  color: #303846;
+}
+
+/* Date Badge */
+
+.date-badge {
+  background: #00378a;
+  color: white;
+  padding: 4px 14px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Auction Badge */
+
+.pending-badge {
+  background: #E9EDF3;
+  color: #475569;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+/* Fee Badge */
+
+.fee-badge {
+  background: rgba(34, 197, 94, 0.13);
+  color: #166534;
+  padding: 4px 20px;
+  border-radius: 25px;
+  font-size: 17px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 4px 14px;
+  border-radius: 50px;
+
+  background: rgba(34, 197, 94, 0.15);
+  color: #064e24;
+
+  border: 1px solid rgba(34, 197, 94, 0.4);
+
+  font-weight: 700;
+  font-size: 16px;
+
+  animation: greenGlow 1.8s ease-in-out infinite;
+}
+
+@keyframes greenGlow {
+  0% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0);
+  }
+
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+  }
+
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0);
+  }
+}
+
+.coming-soon{
+    font-weight: 900;
+
+}
+
+/* Register Button */
+
+.register-button {
+  width: 100%;
+  margin-top: 27px;
+  padding: 17px 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background: #00208a;
+  box-shadow: 0 4px 10px rgba(69, 134, 255, 0.5);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 9px;
+
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  transition: 0.25s ease;
+}
+
+.register-button span {
+  font-size: 23px;
+}
+
+.register-button:hover {
+  background: #00268d;
+  transform: translateY(-2px);
+}
+
+/* Footer */
+
+.footer-text {
+  margin-top: 25px;
+  text-align: center;
+  color: #8993A2;
+  font-size: 12px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 480px) {
+
+  .registration-section {
+    padding: 28px 16px;
+  }
+
+  .registration-section h1 {
+    font-size: 22px;
+  }
+
+  .info-card {
+    min-height: 68px;
+    padding: 12px;
+  }
+
+  .coming-soon{
+    font-weight: 900;
+
+  }
+
+  .field-title {
+    font-size: 14px;
+  }
+
+  .date-badge,
+  .pending-badge {
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+
+  .fee-badge {
+    font-size: 15px;
+  }
+
+}
