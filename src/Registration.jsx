@@ -354,16 +354,18 @@ function Registration({ onBack }) {
             <p>Registration Fee</p>
             <h2>₹300</h2>
             <div className="upi-qr-section">
-              <p>SCAN & PAY ₹300</p>
+  <p>SCAN & PAY ₹300</p>
 
-              <img
-                src="/images/owner-upi-qr.png"
-                alt="RNPL Tournament UPI QR Code"
-                className="upi-qr"
-              />
+  <img
+    src="/images/owner-upi-qr.png"
+    alt="RNPL Tournament UPI QR Code"
+    className="upi-qr"
+  />
 
-              <p style={{ color: "#03005a" }}>Scan using any UPI app</p>
-            </div>
+  <p style={{ color: "#03005a" }}>
+    Scan using any UPI app
+  </p>
+</div>
             <p>Pay using the tournament owner's UPI account.</p>
 
             <p className="upi-id">UPI ID: {OWNER_UPI_ID}</p>
