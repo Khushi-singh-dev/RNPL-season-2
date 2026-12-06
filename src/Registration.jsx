@@ -55,23 +55,20 @@ function Registration({ onBack }) {
   const OWNER_UPI_ID = "8626016605@kotakbank";
   const OWNER_NAME = "Himanshu Yadav";
 
-  function handlePayNow() {
+
+function handlePayNow() {
   const formElement = document.querySelector(".registration-form");
 
   if (!formElement.reportValidity()) {
     return;
   }
 
-  setForm((prev) => ({ ...prev, paymentStarted: true }));
-
-  const upiLink =
-    `upi://pay?pa=${encodeURIComponent(OWNER_UPI_ID)}` +
-    `&pn=${encodeURIComponent(OWNER_NAME)}` +
-    `&am=300&cu=INR` +
-    `&tn=${encodeURIComponent("RNPL Season 2 Registration")}`;
-
-  window.location.href = upiLink;
+  setForm((prev) => ({
+    ...prev,
+    paymentStarted: true
+  }));
 }
+
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -345,48 +342,66 @@ function Registration({ onBack }) {
         </section>
 
         {/* PAYMENT INFORMATION */}
-        <section className="form-section">
-          <h2 className="section-heading">
-            <span>PAYMENT INFORMATION</span>
-          </h2>
+        
+<section className="form-section">
+  <h2 className="section-heading">
+    <span>PAYMENT INFORMATION</span>
+  </h2>
 
-          <div className="payment-box">
-            <p>Registration Fee</p>
-            <h2>₹300</h2>
-            <div className="upi-qr-section">
-  <p>SCAN & PAY ₹300</p>
+  <div className="payment-box">
+    <p>Registration Fee</p>
+    <h2>₹300</h2>
 
-  <img
-    src="/images/owner-upi-qr.png"
-    alt="RNPL Tournament UPI QR Code"
-    className="upi-qr"
-  />
+    {!form.paymentStarted ? (
+      <p>
+        Click Pay Now to view the tournament payment QR code.
+      </p>
+    ) : (
+      <>
+        <div className="upi-qr-section">
+          <p>SCAN & PAY ₹300</p>
 
-  <p style={{ color: "#03005a" }}>
-    Scan using any UPI app
-  </p>
-</div>
-            <p>Pay using the tournament owner's UPI account.</p>
+          <img
+            src="/images/owner-upi-qr.png"
+            alt="RNPL Tournament UPI QR Code"
+            className="upi-qr"
+          />
 
-            <p className="upi-id">UPI ID: {OWNER_UPI_ID}</p>
-          </div>
+          <p style={{ color: "#03005a" }}>
+            Scan using any UPI app
+          </p>
+        </div>
 
-          {form.paymentStarted && (
-            <div className="form-field">
-              <label>
-                UPI TRANSACTION ID / UTR <b>*</b>
-              </label>
+        <p>Pay using the tournament owner's UPI account.</p>
 
-              <input
-                name="paymentReference"
-                value={form.paymentReference}
-                onChange={handleChange}
-                placeholder="Enter your UPI transaction reference"
-                required
-              />
-            </div>
-          )}
-        </section>
+        <p className="upi-id">
+          UPI ID: {OWNER_UPI_ID}
+        </p>
+
+        <p>
+          After completing payment, enter your UTR below.
+        </p>
+      </>
+    )}
+  </div>
+
+  {form.paymentStarted && (
+    <div className="form-field">
+      <label>
+        UPI TRANSACTION ID / UTR <b>*</b>
+      </label>
+
+      <input
+        name="paymentReference"
+        value={form.paymentReference}
+        onChange={handleChange}
+        placeholder="Enter your UPI transaction reference"
+        required
+      />
+    </div>
+  )}
+</section>
+
 
         {/* BOTTOM ACTIONS */}
         <div className="registration-actions">
@@ -396,11 +411,11 @@ function Registration({ onBack }) {
 
           {!form.paymentStarted ? (
             <button type="button" className="pay-button" onClick={handlePayNow}>
-              Pay ₹300 ✓
+              Pay Now ✓
             </button>
           ) : (
             <button type="submit" className="pay-button">
-              Submit Registration ✓
+              Submit Registration
             </button>
           )}
         </div>
