@@ -350,7 +350,11 @@ function handlePayNow() {
 
   <div className="payment-box">
     <p>Registration Fee</p>
-    <h2>₹300</h2>
+<h2>₹300</h2>
+
+<span className="not-refundable-badge">
+  * NOT REFUNDABLE
+</span>
 
     {!form.paymentStarted ? (
       <p>

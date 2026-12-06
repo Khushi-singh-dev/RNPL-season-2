@@ -57,7 +57,7 @@ function App() {
                   AUCTION DATE
                 </span>
 
-                <span className="pending-badge">To Be Confirmed</span>
+                <span className="date-badge">20-December-2026</span>
               </div>
 
               {/* Form Fee */}
