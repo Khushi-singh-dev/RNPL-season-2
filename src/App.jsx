@@ -1,17 +1,19 @@
 import { ClockFading, Calendar, Hammer, CreditCard } from "lucide-react";
-import Registration from "./Registration";
 import { useState } from "react";
+import { Routes, Route } from "react-router-dom";
+import Registration from "./Registration";
+import Admin from "./admin/Admin";
 import "./App.css";
 
-function App() {
+function Home() {
   const [showRegistration, setShowRegistration] = useState(false);
+
   return (
     <>
       {showRegistration ? (
         <Registration onBack={() => setShowRegistration(false)} />
       ) : (
         <main className="website">
-          {/* Client Tournament Poster */}
           <section className="poster-section">
             <img
               src="/images/tournament-poster.jpg"
@@ -20,7 +22,6 @@ function App() {
             />
           </section>
 
-          {/* Registration Information */}
           <section className="registration-section">
             <h1>REHMAT NAGAR PREMIER LEAGUE</h1>
 
@@ -32,11 +33,9 @@ function App() {
                   </div>
                   TOURNAMENT
                 </span>
-
                 <span className="coming-soon">COMING SOON</span>
               </div>
 
-              {/* Last Date */}
               <div className="info-card">
                 <span className="field-title">
                   <div className="icon-space">
@@ -44,11 +43,9 @@ function App() {
                   </div>
                   LAST DATE
                 </span>
-
                 <span className="date-badge">15-December-2026</span>
               </div>
 
-              {/* Auction Date */}
               <div className="info-card">
                 <span className="field-title">
                   <div className="icon-space">
@@ -56,11 +53,9 @@ function App() {
                   </div>
                   AUCTION DATE
                 </span>
-
                 <span className="date-badge">20-December-2026</span>
               </div>
 
-              {/* Form Fee */}
               <div className="info-card">
                 <span className="field-title">
                   <div className="icon-space">
@@ -68,12 +63,10 @@ function App() {
                   </div>
                   FORM FEE
                 </span>
-
                 <span className="fee-badge">300 ₹</span>
               </div>
             </div>
 
-            {/* Register Button */}
             <button
               className="register-button"
               onClick={() => setShowRegistration(true)}
@@ -88,6 +81,15 @@ function App() {
         </main>
       )}
     </>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/admin" element={<Admin />} />
+    </Routes>
   );
 }
 
