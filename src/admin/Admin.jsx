@@ -15,82 +15,66 @@ import {
 } from "lucide-react";
 import "./Admin.css";
 
-const SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbw1tuk89bCYa84aqHiq1GRKRxxs_dL2AqzrieNXIdKVNNrHGff0HxiNbjVmRJ7L_8FcGg/exec";
-
 
 const photoCache = new Map();
 
 function PlayerPhoto({ player }) {
-  const [photoSrc, setPhotoSrc] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     async function loadPhoto() {
       try {
-        const registrationId = player.registrationId;
+        const user = auth.currentUser;
 
-        if (!registrationId) return;
-
-        // Reuse an already loaded photo
-        if (photoCache.has(registrationId)) {
-          const cached = await photoCache.get(registrationId);
-          if (active) setPhotoSrc(cached);
-          return;
+        if (!user || !player.registrationId) {
+          throw new Error("Missing user or registration ID");
         }
 
-        const request = (async () => {
-          const user = auth.currentUser;
+        const idToken = await user.getIdToken();
 
-          if (!user) {
-            throw new Error("Owner session unavailable");
-          }
+        let cachedPhoto = photoCache.get(player.registrationId);
 
-          const idToken = await user.getIdToken();
+        if (!cachedPhoto) {
+          cachedPhoto = (async () => {
+            const response = await fetch(SCRIPT_URL, {
+              method: "POST",
+              headers: {
+                "Content-Type": "text/plain;charset=utf-8",
+              },
+              body: JSON.stringify({
+                action: "adminGetPlayerPhoto",
+                idToken,
+                registrationId: player.registrationId,
+              }),
+            });
 
-          const response = await fetch(SCRIPT_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "text/plain;charset=utf-8",
-            },
-            body: JSON.stringify({
-              action: "adminGetPlayerPhoto",
-              idToken,
-              registrationId,
-            }),
-          });
+            const data = await response.json();
 
-          const data = await response.json();
+            if (!response.ok || !data.success) {
+              throw new Error(data.message || "Photo loading failed");
+            }
 
-          if (!response.ok || !data.success) {
-            throw new Error(data.message || "Photo loading failed");
-          }
+            if (!["image/jpeg", "image/png", "image/webp"].includes(data.mimeType)) {
+              throw new Error("Unsupported photo format");
+            }
 
-          const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-          ];
+            return `data:${data.mimeType};base64,${data.imageData}`;
+          })();
 
-          if (!allowedTypes.includes(data.mimeType)) {
-            throw new Error("Unsupported image format");
-          }
+          photoCache.set(player.registrationId, cachedPhoto);
+        }
 
-          return `data:${data.mimeType};base64,${data.imageData}`;
-        })();
+        const imageUrl = await cachedPhoto;
 
-        photoCache.set(registrationId, request);
-
-        try {
-          const image = await request;
-          if (active) setPhotoSrc(image);
-        } catch (error) {
-          photoCache.delete(registrationId);
-          throw error;
+        if (active) {
+          setPhoto(imageUrl);
         }
       } catch (error) {
         console.error("Player photo error:", error);
+        if (active) setFailed(true);
       }
     }
 
@@ -101,20 +85,30 @@ function PlayerPhoto({ player }) {
     };
   }, [player.registrationId]);
 
-  return photoSrc ? (
+  if (!photo || failed) {
+    return <UserRound size={27} />;
+  }
+
+  return (
     <img
-      src={photoSrc}
-      alt={`${player.firstName} ${player.lastName}`}
+      src={photo}
+      alt={`${player.firstName || "Player"} profile`}
       className="admin-player-photo"
     />
-  ) : (
-    <UserRound size={27} />
   );
 }
 
 
+const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbw1tuk89bCYa84aqHiq1GRKRxxs_dL2AqzrieNXIdKVNNrHGff0HxiNbjVmRJ7L_8FcGg/exec";
+
 function Admin() {
   const [players, setPlayers] = useState([]);
+  const [stats, setStats] = useState({
+  paidPlayers: 0,
+  pendingPayments: 0,
+  totalCollection: 0,
+});
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState("All");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
@@ -174,11 +168,23 @@ function Admin() {
         }
 
         setPlayers(data.players || []);
+        setStats(
+  data.stats || {
+    paidPlayers: 0,
+    pendingPayments: 0,
+    totalCollection: 0,
+  }
+);
         setIsLoggedIn(true);
       } catch (error) {
         console.error("Admin authentication/API error:", error);
         setIsLoggedIn(false);
         setPlayers([]);
+        setStats({
+  paidPlayers: 0,
+  pendingPayments: 0,
+  totalCollection: 0,
+});
         setLoginError(
           error.message || "Unable to load player data. Please try again.",
         );
@@ -221,6 +227,67 @@ function Admin() {
       setLoginError("Logout failed. Please try again.");
     }
   }
+
+
+async function handlePaymentStatusUpdate(player, newStatus) {
+  try {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("Admin session expired. Please login again.");
+    }
+
+    const idToken = await user.getIdToken();
+
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
+      body: JSON.stringify({
+        action: "adminUpdatePaymentStatus",
+        idToken,
+        registrationId: player.registrationId,
+        paymentStatus: newStatus,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Payment update failed.");
+    }
+
+    setStats((prevStats) => {
+  const wasPaid =
+    String(player.paymentStatus).trim().toLowerCase() === "paid";
+
+  const isPaid =
+    String(newStatus).trim().toLowerCase() === "paid";
+
+  const difference = Number(isPaid) - Number(wasPaid);
+
+  return {
+    paidPlayers: prevStats.paidPlayers + difference,
+    pendingPayments: prevStats.pendingPayments - difference,
+    totalCollection: (prevStats.paidPlayers + difference) * 300,
+  };
+});
+
+    setSelectedPlayer((prev) =>
+      prev?.registrationId === player.registrationId
+        ? { ...prev, paymentStatus: newStatus }
+        : prev
+    );
+
+    alert(`Payment status updated to ${newStatus}.`);
+
+  } catch (error) {
+    console.error("Payment status update error:", error);
+    alert(error.message || "Unable to update payment status.");
+  }
+}
+
 
   const roles = ["All", "All Rounder", "Batsman", "Bowler", "Wicket Keeper"];
 
@@ -327,6 +394,46 @@ function Admin() {
             </div>
           </div>
         </div>
+
+        <section className="admin-stats">
+  <div className="stat-card stat-total">
+    <div className="stat-card-top">
+      <span>Total Players</span>
+      <span className="stat-symbol">♟</span>
+    </div>
+    <strong>{players.length}</strong>
+    <p>Registered players</p>
+  </div>
+
+  <div className="stat-card stat-paid">
+    <div className="stat-card-top">
+      <span>Paid Players</span>
+      <span className="stat-symbol">✓</span>
+    </div>
+    <strong>{stats.paidPlayers}</strong>
+    <p>Payment verified</p>
+  </div>
+
+  <div className="stat-card stat-pending">
+    <div className="stat-card-top">
+      <span>Pending Payments</span>
+      <span className="stat-symbol">◷</span>
+    </div>
+    <strong>{stats.pendingPayments}</strong>
+    <p>Awaiting verification</p>
+  </div>
+
+  <div className="stat-card stat-collection">
+    <div className="stat-card-top">
+      <span>Total Collection</span>
+      <span className="stat-symbol">₹</span>
+    </div>
+    <strong>
+      ₹{Number(stats.totalCollection || 0).toLocaleString("en-IN")}
+    </strong>
+    <p>Verified payments × ₹300</p>
+  </div>
+</section>
 
         <section className="player-toolbar">
           <div className="player-search">
@@ -478,7 +585,42 @@ function Admin() {
                 {selectedPlayer.paymentReference}
               </p>
               <p>
-                <strong>Payment Status:</strong> {selectedPlayer.paymentStatus}
+                <p>
+  <strong>Payment Status:</strong>{" "}
+  <span
+    className={`payment-status ${
+      selectedPlayer.paymentStatus?.toLowerCase() === "paid"
+        ? "paid"
+        : "pending"
+    }`}
+  >
+    {selectedPlayer.paymentStatus}
+  </span>
+</p>
+
+<div className="payment-update-actions">
+  <button
+    type="button"
+    className="mark-paid-btn"
+    disabled={selectedPlayer.paymentStatus?.toLowerCase() === "paid"}
+    onClick={() =>
+      handlePaymentStatusUpdate(selectedPlayer, "Paid")
+    }
+  >
+    Mark as Paid
+  </button>
+
+  <button
+    type="button"
+    className="mark-pending-btn"
+    disabled={selectedPlayer.paymentStatus?.toLowerCase() === "pending"}
+    onClick={() =>
+      handlePaymentStatusUpdate(selectedPlayer, "Pending")
+    }
+  >
+    Mark as Pending
+  </button>
+</div>
               </p>
               <p>
                 <strong>Registration Date:</strong>{" "}
