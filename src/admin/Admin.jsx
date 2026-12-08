@@ -18,6 +18,101 @@ import "./Admin.css";
 const SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbw1tuk89bCYa84aqHiq1GRKRxxs_dL2AqzrieNXIdKVNNrHGff0HxiNbjVmRJ7L_8FcGg/exec";
 
+
+const photoCache = new Map();
+
+function PlayerPhoto({ player }) {
+  const [photoSrc, setPhotoSrc] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadPhoto() {
+      try {
+        const registrationId = player.registrationId;
+
+        if (!registrationId) return;
+
+        // Reuse an already loaded photo
+        if (photoCache.has(registrationId)) {
+          const cached = await photoCache.get(registrationId);
+          if (active) setPhotoSrc(cached);
+          return;
+        }
+
+        const request = (async () => {
+          const user = auth.currentUser;
+
+          if (!user) {
+            throw new Error("Owner session unavailable");
+          }
+
+          const idToken = await user.getIdToken();
+
+          const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8",
+            },
+            body: JSON.stringify({
+              action: "adminGetPlayerPhoto",
+              idToken,
+              registrationId,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Photo loading failed");
+          }
+
+          const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+          ];
+
+          if (!allowedTypes.includes(data.mimeType)) {
+            throw new Error("Unsupported image format");
+          }
+
+          return `data:${data.mimeType};base64,${data.imageData}`;
+        })();
+
+        photoCache.set(registrationId, request);
+
+        try {
+          const image = await request;
+          if (active) setPhotoSrc(image);
+        } catch (error) {
+          photoCache.delete(registrationId);
+          throw error;
+        }
+      } catch (error) {
+        console.error("Player photo error:", error);
+      }
+    }
+
+    loadPhoto();
+
+    return () => {
+      active = false;
+    };
+  }, [player.registrationId]);
+
+  return photoSrc ? (
+    <img
+      src={photoSrc}
+      alt={`${player.firstName} ${player.lastName}`}
+      className="admin-player-photo"
+    />
+  ) : (
+    <UserRound size={27} />
+  );
+}
+
+
 function Admin() {
   const [players, setPlayers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -288,8 +383,8 @@ function Admin() {
                   onClick={() => setSelectedPlayer(player)}
                 >
                   <div className="player-avatar">
-                    <UserRound size={27} />
-                  </div>
+  <PlayerPhoto player={player} />
+</div>
 
                   <div className="player-card-info">
                     <h3>
@@ -342,6 +437,10 @@ function Admin() {
                 <X size={21} />
               </button>
             </div>
+
+            <div className="player-modal-photo">
+  <PlayerPhoto player={selectedPlayer} />
+</div>
 
             <div className="modal-details">
               <p>
